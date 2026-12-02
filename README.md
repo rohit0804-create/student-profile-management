@@ -68,7 +68,7 @@ Passwords are hashed before storage, and JWT tokens are used to protect authenti
 Team Members
 
 - Rohit Kushwah
-- Bhanu Pratap
+- Kanha
 - Priyanshu Rajput
 
 Project Status
