@@ -3,7 +3,10 @@ const Student = require("../models/Student");
 // CREATE STUDENT
 exports.createStudent = async (req, res) => {
     try {
-        const student = await Student.create(req.body);
+        const student = await Student.create({
+            ...req.body,
+            createdBy: req.user.userId
+        });
 
         res.status(201).json({
             message: "Student created successfully",
@@ -20,7 +23,9 @@ exports.createStudent = async (req, res) => {
 // GET ALL STUDENTS
 exports.getStudents = async (req, res) => {
     try {
-        const students = await Student.find();
+        const students = await Student.find({
+            createdBy: req.user.userId
+        });
 
         res.status(200).json(students);
     } catch (error) {
@@ -34,7 +39,10 @@ exports.getStudents = async (req, res) => {
 // GET SINGLE STUDENT
 exports.getStudentById = async (req, res) => {
     try {
-        const student = await Student.findById(req.params.id);
+        const student = await Student.findOne({
+            _id: req.params.id,
+            createdBy: req.user.userId
+        });
 
         if (!student) {
             return res.status(404).json({
@@ -54,9 +62,22 @@ exports.getStudentById = async (req, res) => {
 // UPDATE STUDENT
 exports.updateStudent = async (req, res) => {
     try {
-        const student = await Student.findByIdAndUpdate(
-            req.params.id,
-            req.body,
+        const { name, email, age, course, phone } = req.body;
+
+        const updates = {};
+
+        if (name !== undefined) updates.name = name;
+        if (email !== undefined) updates.email = email;
+        if (age !== undefined) updates.age = age;
+        if (course !== undefined) updates.course = course;
+        if (phone !== undefined) updates.phone = phone;
+
+        const student = await Student.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                createdBy: req.user.userId
+            },
+            updates,
             { new: true, runValidators: true }
         );
 
@@ -81,7 +102,10 @@ exports.updateStudent = async (req, res) => {
 // DELETE STUDENT
 exports.deleteStudent = async (req, res) => {
     try {
-        const student = await Student.findByIdAndDelete(req.params.id);
+        const student = await Student.findOneAndDelete({
+            _id: req.params.id,
+            createdBy: req.user.userId
+        });
 
         if (!student) {
             return res.status(404).json({
